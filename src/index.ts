@@ -158,7 +158,7 @@ export type {
   GraphQLResponse,
 
   // Webhook
-  CheckoutSessionWebhookEventData,
+  WebhookCheckoutSessionData,
   VerifyWebhookOptions,
   WebhookAmountBreakdown,
   WebhookEvent,

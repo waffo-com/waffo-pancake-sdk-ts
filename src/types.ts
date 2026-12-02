@@ -1833,12 +1833,12 @@ export enum WebhookEventType {
   RefundFailed = "refund.failed",
   /**
    * Checkout session completed — its one-time order was paid or its subscription activated.
-   * Sent only for the one-page checkout; payload is {@link CheckoutSessionWebhookEventData}.
+   * Sent only for the one-page checkout; payload is {@link WebhookCheckoutSessionData}.
    */
   CheckoutCompleted = "checkout.completed",
   /**
    * Checkout session expired without completing, possibly before any order was created.
-   * Sent only for the one-page checkout; payload is {@link CheckoutSessionWebhookEventData}.
+   * Sent only for the one-page checkout; payload is {@link WebhookCheckoutSessionData}.
    */
   CheckoutExpired = "checkout.expired",
 }
@@ -2086,7 +2086,7 @@ export interface WebhookEventData {
  *
  * @example
  * // Pass the type to verifyWebhook / client.webhooks.verify after checking the event type
- * const event = verifyWebhook<CheckoutSessionWebhookEventData>(body, sig);
+ * const event = verifyWebhook<WebhookCheckoutSessionData>(body, sig);
  * if (event.eventType === WebhookEventType.CheckoutExpired) {
  *   await markSessionExpired(event.data.sessionId);
  * }
@@ -2099,7 +2099,7 @@ export interface WebhookEventData {
  * // checkout.expired before an order was created
  * { sessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d", status: "expired", orderId: null }
  */
-export interface CheckoutSessionWebhookEventData {
+export interface WebhookCheckoutSessionData {
   /**
    * Checkout session ID (`cs_` + UUID, not a Short ID) — the `sessionId` returned when the
    * session was created.

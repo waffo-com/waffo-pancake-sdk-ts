@@ -365,20 +365,20 @@ Both APIs share the same underlying verification logic and resolution chain.
 
 ### `WebhookEvent<T>`
 
-| Field       | Type     | Description                                                                                              |
-| ----------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `id`        | `string` | Delivery record unique ID (UUID) — use for idempotent deduplication                                      |
-| `timestamp` | `string` | Event timestamp (ISO 8601 UTC)                                                                           |
-| `eventType` | `string` | Event type (e.g. `"order.completed"`)                                                                    |
-| `eventId`   | `string` | Business event ID (e.g. payment ID, checkout session ID)                                                 |
-| `storeId`   | `string` | Store ID the event belongs to                                                                            |
-| `storeName` | `string` | Store name                                                                                               |
-| `mode`      | `string` | Environment (`"test"` or `"prod"`)                                                                       |
-| `data`      | `T`      | Event data (defaults to `WebhookEventData`; `checkout.*` events carry `CheckoutSessionWebhookEventData`) |
+| Field       | Type     | Description                                                                                         |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `id`        | `string` | Delivery record unique ID (UUID) — use for idempotent deduplication                                 |
+| `timestamp` | `string` | Event timestamp (ISO 8601 UTC)                                                                      |
+| `eventType` | `string` | Event type (e.g. `"order.completed"`)                                                               |
+| `eventId`   | `string` | Business event ID (e.g. payment ID, checkout session ID)                                            |
+| `storeId`   | `string` | Store ID the event belongs to                                                                       |
+| `storeName` | `string` | Store name                                                                                          |
+| `mode`      | `string` | Environment (`"test"` or `"prod"`)                                                                  |
+| `data`      | `T`      | Event data (defaults to `WebhookEventData`; `checkout.*` events carry `WebhookCheckoutSessionData`) |
 
 ### `WebhookEventData`
 
-All order, subscription, and refund events include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type. Checkout session events (`checkout.completed`, `checkout.expired`) carry a different shape — see [`CheckoutSessionWebhookEventData`](#checkoutsessionwebhookeventdata).
+All order, subscription, and refund events include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type. Checkout session events (`checkout.completed`, `checkout.expired`) carry a different shape — see [`WebhookCheckoutSessionData`](#webhookcheckoutsessiondata).
 
 **Order fields** (always present):
 
@@ -509,7 +509,7 @@ handler that only uses those needs no change.
 | `refundReason`    | `string` | Refund reason                             |
 | `refundCreatedAt` | `string` | Refund creation timestamp (ISO 8601)      |
 
-### `CheckoutSessionWebhookEventData`
+### `WebhookCheckoutSessionData`
 
 `checkout.completed` and `checkout.expired` describe a checkout session of the one-page checkout, not a payment. They are sent once per session, only for sessions of the one-page checkout, and in addition to the order and subscription events: a completed one-time session also produces `order.completed`, a completed subscription session `subscription.activated`. A session the customer moved back to the legacy checkout produces neither event. The envelope's `id` and `eventId` are both the session ID.
 
@@ -523,9 +523,9 @@ Product, amount, customer, and metadata are not included. On completion, the ord
 
 ```typescript
 import { verifyWebhook, WebhookEventType } from "@waffo/pancake-ts";
-import type { CheckoutSessionWebhookEventData } from "@waffo/pancake-ts";
+import type { WebhookCheckoutSessionData } from "@waffo/pancake-ts";
 
-const event = verifyWebhook<CheckoutSessionWebhookEventData>(body, sig);
+const event = verifyWebhook<WebhookCheckoutSessionData>(body, sig);
 if (event.eventType === WebhookEventType.CheckoutExpired) {
   // the customer did not finish — orderId is null if no order was created
   await markSessionExpired(event.data.sessionId);

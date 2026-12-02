@@ -311,9 +311,9 @@ const client = new WaffoPancake({
 const event = client.webhooks.verify(rawBody, sig, { environment: "prod" });
 ```
 
-Checkout session events (`checkout.completed`, `checkout.expired`, one-page checkout only) carry a session-shaped payload instead (`sessionId`, `status`, `orderId`) — pass `CheckoutSessionWebhookEventData` as the type parameter: `verifyWebhook<CheckoutSessionWebhookEventData>(body, sig)`.
+Checkout session events (`checkout.completed`, `checkout.expired`, one-page checkout only) carry a session-shaped payload instead (`sessionId`, `status`, `orderId`) — pass `WebhookCheckoutSessionData` as the type parameter: `verifyWebhook<WebhookCheckoutSessionData>(body, sig)`.
 
-See [Webhook Guide](docs/webhook-guide.md) for event types, `WebhookEventData` / `CheckoutSessionWebhookEventData` field reference, dual-environment key architecture, key resolution chain, retry mechanism, and best practices.
+See [Webhook Guide](docs/webhook-guide.md) for event types, `WebhookEventData` / `WebhookCheckoutSessionData` field reference, dual-environment key architecture, key resolution chain, retry mechanism, and best practices.
 
 ## Customer Self-Service
 
@@ -815,7 +815,7 @@ try {
 
 ### Types
 
-Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `CheckoutSessionWebhookEventData`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, and refund (conditional by event type). `CheckoutSessionWebhookEventData` is the payload of `checkout.completed` / `checkout.expired`. See [API Reference](docs/api-reference.md#types) for the full list.
+Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `WebhookCheckoutSessionData`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, and refund (conditional by event type). `WebhookCheckoutSessionData` is the payload of `checkout.completed` / `checkout.expired`. See [API Reference](docs/api-reference.md#types) for the full list.
 
 ## Development
 
