@@ -155,13 +155,18 @@ export class CheckoutResource {
    * Only one-page checkout sessions (`checkoutVersion` `v2`) can be closed; pass the
    * `sessionId` returned when the session was created as `checkoutSessionId`.
    *
-   * Closing moves the session to `expired`, cancels its pending order, releases its
-   * discount reservation, and sends you a `checkout.expired` webhook. A customer who
+   * A successful result only confirms that the session is now `expired`; it does not
+   * guarantee that the pending order has been voided or the discount reservation
+   * released. The session may not have created an order yet; when it has, a one-time
+   * order moves to `canceled` and a subscription order to `closed` — rely on the
+   * order's own status. The `checkout.expired` webhook is delivered asynchronously: it
+   * may arrive after this call returns and is retried on failure. A customer who
    * already had the payment form open may still be charged; that payment is refunded
    * automatically.
    *
    * Behavior:
-   * - A session that has already expired returns the same result
+   * - A session that has already expired returns the same result and does not send
+   *   `checkout.expired` again
    * - The platform rejects with `WaffoPancakeError`; `errors[0].message` is the code to
    *   branch on and `errors[0].aiHint` explains it:
    *   - 404 `SESSION_NOT_FOUND` — not in your stores in this environment, or a legacy session
