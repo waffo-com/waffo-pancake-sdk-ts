@@ -6,6 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-03
+
+`WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events are added, each with a typed `data` shape. Signature verification is unchanged.
+
+### Added
+
+- **`WebhookEventType`** — seven values: `ChargebackFiled` (`chargeback.filed`), `ChargebackUpdated` (`chargeback.updated`), `StoreDomainChanged` (`store.domain_changed`), `StoreDomainUnbound` (`store.domain_unbound`), `DisputeCreated` (`dispute.created`), `DisputeUpdated` (`dispute.updated`), `DisputeMessageReceived` (`dispute.message_received`). The enum now matches the 23 event types a webhook can subscribe to, so `client.webhooks.add` / `update` accept them in `events`.
+- **`WebhookDisputeEventData`** (`{ dispute: WebhookDispute }`) — `data` of the three `dispute.*` events. `WebhookDispute` carries `disputeId` (`DSP_xxx`), `source` (`"portal"` / `"wechat"`), `status`, `previousStatus` (only on `dispute.updated`), `escalated`, `category`, `reason`, `description`, `respondBy`, `paymentId`, `orderId`, `buyerEmail` (`null` for WeChat Pay complaints), `amount` (display string), `currency`, `pspDisputeId`, and on `dispute.message_received` a `message` (`WebhookDisputeMessage`: `messageId` (`DMSG_xxx`), `authorType` (`"buyer"` / `"channel"`), `body`, `attachmentCount`, `createdAt`).
+- **`WebhookEventData.chargeback`** (`WebhookChargeback`) — the chargeback case on `chargeback.*` events: `chargebackId`, `pspChargebackId`, `lifeCycle`, `status`, `previousStatus` (only on `chargeback.updated`), `disputedAmount`, `currency`, `chargebackFee`, `feeCurrency`, `deadline`. The rest of `data` carries only the common order and payment fields, not `chargedAmount` / `listPrice`.
+- **`WebhookStoreDomainChangedData`** / **`WebhookStoreDomainUnboundData`** — `data` of `store.domain_changed` (`storeId`, `storeName`, `oldDomain`, `newDomain`, `effectiveAt`) and `store.domain_unbound` (`storeId`, `domain`, `unboundAt`, `method`).
+
+### Documentation
+
+- **Webhook deduplication** — `docs/webhook-guide.md` and `WebhookEvent.eventId` now say to deduplicate by `eventType` + `eventId`: `eventId` is unique per occurrence only within an event type, and the envelope `id` is the entity ID.
+
 ## [0.29.0] - 2026-12-02
 
 GraphQL errors expose `extensions.code`, webhook payment data exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed.
