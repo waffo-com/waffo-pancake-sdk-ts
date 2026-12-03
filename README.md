@@ -212,6 +212,19 @@ const result = await client.checkout.authenticated.createPlanChange({
 - **Anonymous has no plan change** — a Store Slug session has no subscription to attribute the change to (the platform answers 403), so `checkout.anonymous` carries no plan change method at all.
 - **Customer self-service** — to let customers start a change themselves, switch on `selfServicePlanChange` on the product group (see [Subscription Product Groups](#subscription-product-groups)) and call `customer.createPlanChangeSession()` on their session (see [Customer Self-Service](#customer-self-service)). That path is the only one the switch gates; merchant-issued links ignore it.
 
+### Closing a Checkout Session
+
+Close a one-page checkout session the customer has not paid — for example when the item sold out or the customer cancelled on your site. Only sessions whose `checkoutVersion` is `"v2"` can be closed: every create method returns `checkoutVersion` next to `sessionId` (`"v2"` one-page checkout, `"v1"` legacy; a missing value means `"v1"`). Pass the `sessionId` returned when the session was created.
+
+```typescript
+if (session.checkoutVersion === "v2") {
+  const { status } = await client.checkout.expireSession({ checkoutSessionId: session.sessionId });
+  // status: "expired" (also when the session had already expired)
+}
+```
+
+A successful call only confirms that the session is now `expired`; it does not guarantee that the pending order has been voided or the discount reservation released. The session may not have created an order yet; when it has, a one-time order moves to `canceled` and a subscription order to `closed` — rely on the order's own status. The `checkout.expired` webhook is delivered asynchronously: it may arrive after the call returns and is retried on failure. Closing a session that has already expired returns the same result and sends no second event. A customer who already had the payment form open may still be charged; that payment is refunded automatically. The platform refuses with `WaffoPancakeError`, `errors[0].message` holding the reason: `SESSION_NOT_FOUND` (404 — not yours, other environment, or a legacy session), `SESSION_COMPLETED` / `SESSION_FALLEN_BACK` (409 — paid, or moved to the legacy checkout), `SYNC_IN_PROGRESS` / `VERSION_CONFLICT` (409 — retry), `PAYMENT_IN_FLIGHT` (409 — wait for `checkout.completed` or retry later), `PSP_INQUIRY_FAILED` (502 — nothing changed, retry). See [API Reference](docs/api-reference.md#clientcheckoutexpiresessionparams-options).
+
 ### Opening the Checkout Page
 
 **We recommend opening the checkout page in a new tab** rather than navigating in the current page:
@@ -300,7 +313,7 @@ const event = client.webhooks.verify(rawBody, sig, { environment: "prod" });
 
 ### Typed Payloads
 
-`verify<T>()` / `verifyWebhook<T>()` take the `data` type as a type argument. Order, subscription, refund and chargeback events use `WebhookEventData`; store, checkout session and dispute events have their own shapes:
+`verify<T>()` / `verifyWebhook<T>()` take the `data` type as a type argument. Order, subscription, refund and chargeback events use `WebhookEventData`; store domain, checkout session and dispute events have their own shapes:
 
 ```typescript
 import { verifyWebhook, WebhookEventType } from "@waffo/pancake-ts";
@@ -313,7 +326,9 @@ if (event.eventType === WebhookEventType.DisputeCreated) {
 }
 ```
 
-See [Webhook Guide](docs/webhook-guide.md) for event types, `WebhookEventData` field reference, dual-environment key architecture, key resolution chain, retry mechanism, and best practices.
+Checkout session events (`checkout.completed`, `checkout.expired`, one-page checkout only) carry a session-shaped payload instead (`sessionId`, `status`, `orderId`) — pass `WebhookCheckoutSessionData` as the type parameter: `verifyWebhook<WebhookCheckoutSessionData>(body, sig)`.
+
+See [Webhook Guide](docs/webhook-guide.md) for event types, `WebhookEventData` / `WebhookCheckoutSessionData` / `WebhookDisputeEventData` field reference, dual-environment key architecture, key resolution chain, retry mechanism, and best practices.
 
 ## Customer Self-Service
 
@@ -753,7 +768,7 @@ try {
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
 | `client.checkout.authenticated`    | `create()`                                                                                                               | Authenticated checkout (recommended)    |
 | `client.checkout.anonymous`        | `create()`                                                                                                               | Anonymous checkout                      |
-| `client.checkout`                  | `createSession()`                                                                                                        | Low-level checkout session              |
+| `client.checkout`                  | `createSession()` `expireSession()`                                                                                      | Low-level checkout session / close it   |
 | `client.customer(token, opts?)`    | `cancelSubscription()` `cancelOnetimeOrder()` `reactivateSubscription()` `createRefundTicket()` `resubmitRefundTicket()` | Customer self-service                   |
 | `client.customer(token).graphql`   | `query<T>()`                                                                                                             | Customer-scoped GraphQL queries         |
 | `client.webhooks`                  | `verify<T>()` `add()` `update()` `remove()`                                                                              | Webhook config + signature verification |
@@ -811,11 +826,11 @@ try {
 | `CouponDuration`             | `Once`, `Repeating`, `Forever`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `PromotionCodeStatus`        | `Active`, `Inactive`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `ErrorLayer`                 | `Gateway`, `User`, `Store`, `Product`, `Order`, `Ticket`, `GraphQL`, `Resource`, `Email`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `WebhookEventType`           | `OrderCompleted`, `SubscriptionActivated`, `SubscriptionPaymentSucceeded`, `SubscriptionRenewed`, `SubscriptionRecovered`, `SubscriptionPlanChanged`, `SubscriptionPlanChangeScheduled`, `SubscriptionPlanChangeFailed`, `SubscriptionCanceling`, `SubscriptionUncanceled`, `SubscriptionCanceled`, `SubscriptionPastDue`, `RefundSucceeded`, `RefundFailed`, `ChargebackFiled`, `ChargebackUpdated`, `StoreDomainChanged`, `CheckoutCompleted`, `CheckoutExpired`, `StoreDomainUnbound`, `DisputeCreated`, `DisputeUpdated`, `DisputeMessageReceived` |
+| `WebhookEventType`           | `OrderCompleted`, `SubscriptionActivated`, `SubscriptionPaymentSucceeded`, `SubscriptionRenewed`, `SubscriptionRecovered`, `SubscriptionPlanChanged`, `SubscriptionPlanChangeScheduled`, `SubscriptionPlanChangeFailed`, `SubscriptionCanceling`, `SubscriptionUncanceled`, `SubscriptionCanceled`, `SubscriptionPastDue`, `RefundSucceeded`, `RefundFailed`, `CheckoutCompleted`, `CheckoutExpired`, `ChargebackFiled`, `ChargebackUpdated`, `StoreDomainChanged`, `StoreDomainUnbound`, `DisputeCreated`, `DisputeUpdated`, `DisputeMessageReceived` |
 
 ### Types
 
-Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `WebhookDisputeEventData`, `WebhookCheckoutSessionData`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, refund and chargeback (conditional by event type); store, checkout session and dispute events carry their own `data` types. See [API Reference](docs/api-reference.md#types) for the full list.
+Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `WebhookCheckoutSessionData`, `WebhookDisputeEventData`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, refund and chargeback (conditional by event type); `WebhookCheckoutSessionData` is the payload of `checkout.completed` / `checkout.expired`; store domain and dispute events carry their own `data` types. See [API Reference](docs/api-reference.md#types) for the full list.
 
 ## Development
 

@@ -150,16 +150,18 @@ export type {
   CheckoutSessionResult,
   CreateCheckoutSessionParams,
   CreatePlanChangeSessionParams,
+  ExpireCheckoutSessionParams,
+  ExpireCheckoutSessionResult,
 
   // GraphQL
   GraphQLParams,
   GraphQLResponse,
 
   // Webhook
+  WebhookCheckoutSessionData,
   VerifyWebhookOptions,
   WebhookAmountBreakdown,
   WebhookChargeback,
-  WebhookCheckoutSessionData,
   WebhookDispute,
   WebhookDisputeEventData,
   WebhookDisputeMessage,
