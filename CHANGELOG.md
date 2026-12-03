@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-04
+
+Stores gain a separate merchant notification switch for failed refunds.
+
+### Added
+
+- **`NotificationSettings.notifyRefundFailed`** — merchant notification sent when a refund on a payment fails and the buyer has not been refunded yet. On by default; separate from `notifyRefundSucceeded`. Merchant-writable, so it is also part of `MerchantWritableNotificationSettings` and can be switched off through `client.stores.update({ notificationSettings })`.
+
 ## [0.29.0] - 2026-12-02
 
 GraphQL errors expose `extensions.code`, webhook payment data exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed.

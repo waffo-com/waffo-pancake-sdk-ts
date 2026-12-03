@@ -501,7 +501,7 @@ const { store } = await client.stores.create({ name: "My Store" });
 // NOTE: webhook configuration moved to client.webhooks (see Webhooks section below).
 // NOTE: writable here are all the merchant-facing `notify*` toggles (notifyNewOrders /
 //       notifyNewSubscriptions / notifySubscription* / notifyChargeback /
-//       notifyRefundSucceeded) plus the two buyer-facing reminders
+//       notifyRefundSucceeded / notifyRefundFailed) plus the two buyer-facing reminders
 //       emailUpcomingCharge (renewal) and emailTrialEnding (trial ending). Every
 //       other consumer email toggle (emailOrderConfirmation, emailSubscription*,
 //       emailTrialStarted, emailRefundSucceeded) is managed by the PANCAKE

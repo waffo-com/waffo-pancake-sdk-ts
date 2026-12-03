@@ -485,6 +485,11 @@ export interface NotificationSettings {
   notifyChargeback: boolean;
   /** Merchant notification sent when a refund on a payment completes */
   notifyRefundSucceeded: boolean;
+  /**
+   * Merchant notification sent when a refund on a payment fails and the buyer
+   * has not been refunded yet. Separate from `notifyRefundSucceeded`.
+   */
+  notifyRefundFailed: boolean;
 }
 
 /**
@@ -518,6 +523,7 @@ export type MerchantWritableNotificationSettings = Pick<
   | "notifySubscriptionPlanChanged"
   | "notifyChargeback"
   | "notifyRefundSucceeded"
+  | "notifyRefundFailed"
   | "emailUpcomingCharge"
   | "emailTrialEnding"
 >;
