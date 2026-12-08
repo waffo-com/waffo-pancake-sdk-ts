@@ -161,9 +161,15 @@ export type {
   WebhookCheckoutSessionData,
   VerifyWebhookOptions,
   WebhookAmountBreakdown,
+  WebhookChargeback,
+  WebhookDispute,
+  WebhookDisputeEventData,
+  WebhookDisputeMessage,
   WebhookEvent,
   WebhookEventData,
   WebhookPublicKeys,
+  WebhookStoreDomainChangedData,
+  WebhookStoreDomainUnboundData,
 
   // Content Safety
   ScanPromptParams,
