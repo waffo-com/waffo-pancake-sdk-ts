@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-14
+
+Stores can turn payment methods off on their checkout, separately for test and live mode.
+
+### Added
+
+- **`CheckoutSettings.disabledPaymentMethods`** (`CheckoutDisabledPaymentMethods`: `{ test?: string[]; prod?: string[] }`) — payment methods the merchant has turned off on its checkout, per environment; a missing key means none. Read from `Store.checkoutSettings` and written through `client.stores.update({ checkoutSettings: { disabledPaymentMethods } })`: each environment's list is replaced as a whole and the other environment is left unchanged; unknown method names are rejected (400). It applies to checkout sessions created without `includePaymentMethods` — a method named there is still offered — and cannot turn on a method the platform has not enabled. When it leaves a session with no payment method, `checkout.createSession` fails with 403.
+
 ## [0.30.0] - 2026-12-03
 
 `WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events are added, each with a typed `data` shape. Signature verification is unchanged.

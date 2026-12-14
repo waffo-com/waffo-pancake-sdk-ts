@@ -549,6 +549,28 @@ export interface CheckoutSettings {
   defaultDarkMode: boolean;
   light: CheckoutThemeSettings;
   dark: CheckoutThemeSettings;
+  /**
+   * Payment methods the merchant has turned off on its checkout, one list per
+   * environment. A missing key or environment means none are turned off.
+   *
+   * - Applies only to checkout sessions created without `includePaymentMethods`;
+   *   a method named in `includePaymentMethods` is offered even when listed here.
+   * - Cannot turn on a method the platform has not enabled for the store.
+   * - On update, each environment's list is replaced as a whole; sending only
+   *   `test` leaves `prod` unchanged. Unknown method names are rejected (400).
+   */
+  disabledPaymentMethods?: CheckoutDisabledPaymentMethods;
+}
+
+/**
+ * Payment methods turned off on the checkout, per environment.
+ * @see docs/api-reference/endpoints/stores/overview.mdx
+ */
+export interface CheckoutDisabledPaymentMethods {
+  /** Turned off in test mode, e.g. `["applepay"]`. */
+  test?: string[];
+  /** Turned off in live mode. */
+  prod?: string[];
 }
 
 /**
