@@ -57,6 +57,7 @@ export type {
 
   // Store
   CheckoutSettings,
+  CheckoutDisabledPaymentMethods,
   CheckoutThemeSettings,
   CreateStoreParams,
   DeleteStoreParams,
