@@ -469,6 +469,29 @@ describe("verifyWebhook", () => {
       expect(result.data).toEqual(data);
     });
 
+    it("should parse a checkout.completed event carrying recovery details", () => {
+      const data: WebhookCheckoutSessionData = {
+        sessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
+        status: "completed",
+        orderId: "ORD_5xK9mRtYvWnPqLsJ3hBfDe",
+        recovery: {
+          isRecoveredOrder: true,
+          recoveredType: "clicked",
+          isRecoverySession: true,
+          originalSessionId: "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d",
+          originalOrderId: "ORD_2pQwErTyUiOpAsDfGhJkL0",
+        },
+      };
+      const payload = JSON.stringify({ id: data.sessionId, eventType: "checkout.completed", eventId: data.sessionId, mode: "prod", data });
+      const ts = Date.now().toString();
+      const header = `t=${ts},v1=${signPayload(ts, payload)}`;
+
+      const result = verifyWebhook<WebhookCheckoutSessionData>(payload, header, { publicKey: publicKey as string });
+      expect(result.data.recovery?.recoveredType).toBe("clicked");
+      expect(result.data.recovery?.originalSessionId).toBe("cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d");
+      expect(result.data).toEqual(data);
+    });
+
     it("should parse a checkout.expired event without an order", () => {
       const data: WebhookCheckoutSessionData = {
         sessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",

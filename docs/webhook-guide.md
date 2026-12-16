@@ -551,13 +551,28 @@ handler that only uses those needs no change.
 
 `checkout.completed` and `checkout.expired` describe a checkout session of the one-page checkout, not a payment. They are sent once per session, only for sessions of the one-page checkout, and in addition to the order and subscription events: a completed one-time session also produces `order.completed`, a completed subscription session `subscription.activated`. A session the customer moved back to the legacy checkout produces neither event. The envelope's `id` and `eventId` are both the session ID.
 
-| Field       | Type                       | Required | Description                                                                                                |
-| ----------- | -------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| `sessionId` | `string`                   | Yes      | Checkout session ID (`cs_` + UUID, not a Short ID) — the `sessionId` returned when the session was created |
-| `status`    | `"completed" \| "expired"` | Yes      | Terminal status of the session; matches the event type                                                     |
-| `orderId`   | `string \| null`           | Yes      | Order ID (Short ID, `ORD_...`); `null` when the session expired before an order was created                |
+| Field       | Type                             | Required | Description                                                                                                |
+| ----------- | -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `sessionId` | `string`                         | Yes      | Checkout session ID (`cs_` + UUID, not a Short ID) — the `sessionId` returned when the session was created |
+| `status`    | `"completed" \| "expired"`       | Yes      | Terminal status of the session; matches the event type                                                     |
+| `orderId`   | `string \| null`                 | Yes      | Order ID (Short ID, `ORD_...`); `null` when the session expired before an order was created                |
+| `recovery`  | `WebhookCheckoutSessionRecovery` | No       | Abandoned-checkout recovery details; absent when the session has nothing to do with a recovery             |
 
-Product, amount, customer, and metadata are not included. On completion, the order's own `order.completed` (one-time) or `subscription.activated` (subscription) event carries the full order details; look the order up by `orderId`. Pass the type to `verifyWebhook` once the event type is known:
+Product, amount, customer, and metadata are not included. On completion, the order's own `order.completed` (one-time) or `subscription.activated` (subscription) event carries the full order details; look the order up by `orderId`.
+
+`recovery` (`WebhookCheckoutSessionRecovery`) appears only when the session takes part in an abandoned-checkout recovery. Each field is present only when it applies — never `null` or `false` — and the object carries no abandonment type, recovery link or customer email:
+
+| Field                     | Type                  | When present                                                                                               |
+| ------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `isRecoveredOrder`        | `true`                | `checkout.completed` only: this order completed a recovery (paid on the original or on a recovery session) |
+| `recoveredType`           | `"clicked" \| "self"` | With `isRecoveredOrder`: paid after opening a recovery link / paid after the emails without opening a link |
+| `isRecoverySession`       | `true`                | The session was opened from a recovery link                                                                |
+| `originalSessionId`       | `string`              | With `isRecoverySession`: the original session (`cs_` + UUID)                                              |
+| `originalOrderId`         | `string`              | With `isRecoverySession`, when the original session created an order (`ORD_...`)                           |
+| `isTransferredToRecovery` | `true`                | `checkout.expired` only: the session ended because the customer opened a recovery link                     |
+| `recoverySessionId`       | `string`              | With `isTransferredToRecovery`: the recovery session that took over (`cs_` + UUID)                         |
+
+Pass the type to `verifyWebhook` once the event type is known:
 
 ```typescript
 import { verifyWebhook, WebhookEventType } from "@waffo/pancake-ts";

@@ -326,7 +326,7 @@ if (event.eventType === WebhookEventType.DisputeCreated) {
 }
 ```
 
-Checkout session events (`checkout.completed`, `checkout.expired`, one-page checkout only) carry a session-shaped payload instead (`sessionId`, `status`, `orderId`) — pass `WebhookCheckoutSessionData` as the type parameter: `verifyWebhook<WebhookCheckoutSessionData>(body, sig)`.
+Checkout session events (`checkout.completed`, `checkout.expired`, one-page checkout only) carry a session-shaped payload instead (`sessionId`, `status`, `orderId`, plus an optional `recovery` object for abandoned-checkout recovery sessions) — pass `WebhookCheckoutSessionData` as the type parameter: `verifyWebhook<WebhookCheckoutSessionData>(body, sig)`.
 
 See [Webhook Guide](docs/webhook-guide.md) for event types, `WebhookEventData` / `WebhookCheckoutSessionData` / `WebhookDisputeEventData` field reference, dual-environment key architecture, key resolution chain, retry mechanism, and best practices.
 

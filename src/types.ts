@@ -2264,6 +2264,21 @@ export interface WebhookDisputeEventData {
  * @example
  * // checkout.expired before an order was created
  * { sessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d", status: "expired", orderId: null }
+ *
+ * @example
+ * // checkout.completed on an abandoned-checkout recovery session
+ * {
+ *   sessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
+ *   status: "completed",
+ *   orderId: "ORD_5xK9mRtYvWnPqLsJ3hBfDe",
+ *   recovery: {
+ *     isRecoveredOrder: true,
+ *     recoveredType: "clicked",
+ *     isRecoverySession: true,
+ *     originalSessionId: "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d",
+ *     originalOrderId: "ORD_2pQwErTyUiOpAsDfGhJkL0",
+ *   },
+ * }
  */
 export interface WebhookCheckoutSessionData {
   /**
@@ -2275,6 +2290,39 @@ export interface WebhookCheckoutSessionData {
   status: "completed" | "expired";
   /** Order ID (Short ID, e.g. "ORD_5xK9mRtYvWnPqLsJ3hBfDe"); `null` when the session expired before an order was created */
   orderId: string | null;
+  /** Abandoned-checkout recovery details; absent when the session has nothing to do with a recovery */
+  recovery?: WebhookCheckoutSessionRecovery;
+}
+
+/**
+ * Abandoned-checkout recovery details on a checkout session event (`data.recovery`).
+ *
+ * Present only when the session takes part in a recovery; each field is present only when it applies
+ * (never `null` or `false`). It carries no abandonment type, recovery link or customer email.
+ *
+ * - Recovered order (`checkout.completed` only): `isRecoveredOrder` + `recoveredType`
+ * - Recovery session (both events): `isRecoverySession` + `originalSessionId` (+ `originalOrderId` when the original session created an order)
+ * - Session ended because the customer opened a recovery link (`checkout.expired` only): `isTransferredToRecovery` (+ `recoverySessionId`)
+ *
+ * @example
+ * // checkout.expired of the original session, ended when the customer opened a recovery link
+ * { isTransferredToRecovery: true, recoverySessionId: "cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d" }
+ */
+export interface WebhookCheckoutSessionRecovery {
+  /** `true` when this order completed a recovery (paid on the original session or on a recovery session); `checkout.completed` only */
+  isRecoveredOrder?: true;
+  /** How the recovered order came about: `"clicked"` (paid after opening a recovery link) or `"self"` (paid after receiving the emails without opening a link) */
+  recoveredType?: "clicked" | "self";
+  /** `true` when the session was opened from a recovery link */
+  isRecoverySession?: true;
+  /** Original checkout session the recovery session was created from (`cs_` + UUID) */
+  originalSessionId?: string;
+  /** Order created in the original session (Short ID, `ORD_...`); absent when the original session never created one */
+  originalOrderId?: string;
+  /** `true` when the session was ended because the customer opened a recovery link; `checkout.expired` only */
+  isTransferredToRecovery?: true;
+  /** Recovery session that took over (`cs_` + UUID) */
+  recoverySessionId?: string;
 }
 
 /**

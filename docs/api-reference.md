@@ -1286,6 +1286,7 @@ All exported type interfaces:
 | `WebhookStoreDomainChangedData`         | `data` of `store.domain_changed`                                                                                 |
 | `WebhookStoreDomainUnboundData`         | `data` of `store.domain_unbound`                                                                                 |
 | `WebhookCheckoutSessionData`            | Checkout session event data (`checkout.completed` / `checkout.expired`)                                          |
+| `WebhookCheckoutSessionRecovery`        | Abandoned-checkout recovery details on a checkout session event (`data.recovery`)                                |
 | `WebhookDisputeEventData`               | `data` of `dispute.created` / `dispute.updated` / `dispute.message_received` (`{ dispute }`)                     |
 | `WebhookDispute`                        | Customer complaint in `data.dispute`                                                                             |
 | `WebhookDisputeMessage`                 | New message in `data.dispute.message` on `dispute.message_received`                                              |
