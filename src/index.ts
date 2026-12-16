@@ -159,6 +159,7 @@ export type {
 
   // Webhook
   WebhookCheckoutSessionData,
+  WebhookCheckoutSessionRecovery,
   VerifyWebhookOptions,
   WebhookAmountBreakdown,
   WebhookChargeback,
