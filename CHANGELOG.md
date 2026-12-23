@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+### Documentation
+
+- `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.
+
 ## [0.30.0] - 2026-12-03
 
 `WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events are added, each with a typed `data` shape. Signature verification is unchanged.

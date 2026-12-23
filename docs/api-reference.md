@@ -510,13 +510,13 @@ Update a group. `productIds` is a **full replacement** (not a merge); `rules` is
 
 ```typescript
 const { group } = await client.subscriptionProductGroups.update({
-  id: "spg_xxx",
+  id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
   productIds: ["PROD_aaa", "PROD_bbb", "PROD_ccc"],
 });
 
 // Open self-service plan change without touching sharedTrial
 const { group: opened } = await client.subscriptionProductGroups.update({
-  id: "spg_xxx",
+  id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
   rules: { selfServicePlanChange: true },
 });
 // opened.rules => { sharedTrial: <stored value>, selfServicePlanChange: true }
@@ -529,7 +529,7 @@ const { group: opened } = await client.subscriptionProductGroups.update({
 Hard-delete a group.
 
 ```typescript
-const { group } = await client.subscriptionProductGroups.delete({ id: "spg_xxx" });
+const { group } = await client.subscriptionProductGroups.delete({ id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a" });
 ```
 
 **Returns `{ group: SubscriptionProductGroup }`**
@@ -539,7 +539,7 @@ const { group } = await client.subscriptionProductGroups.delete({ id: "spg_xxx" 
 Publish a test-environment group to production (upsert).
 
 ```typescript
-const { group } = await client.subscriptionProductGroups.publish({ id: "spg_xxx" });
+const { group } = await client.subscriptionProductGroups.publish({ id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a" });
 ```
 
 **Returns `{ group: SubscriptionProductGroup }`**

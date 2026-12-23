@@ -946,6 +946,7 @@ export interface CreateSubscriptionProductGroupParams {
  * @see docs/api-reference/endpoints/subscription-products/update-group.mdx
  */
 export interface UpdateSubscriptionProductGroupParams {
+  /** Group ID (raw UUID, not a Short ID) */
   id: string;
   name?: string;
   description?: string;
@@ -955,13 +956,13 @@ export interface UpdateSubscriptionProductGroupParams {
 
 /** Parameters for hard-deleting a subscription product group. */
 export interface DeleteSubscriptionProductGroupParams {
-  /** Group ID */
+  /** Group ID (raw UUID, not a Short ID) */
   id: string;
 }
 
 /** Parameters for publishing a test-environment group to production (upsert). */
 export interface PublishSubscriptionProductGroupParams {
-  /** Group ID */
+  /** Group ID (raw UUID, not a Short ID) */
   id: string;
 }
 
