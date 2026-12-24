@@ -55,14 +55,14 @@ export class SubscriptionProductGroupsResource {
    *
    * @example
    * const { group } = await client.subscriptionProductGroups.update({
-   *   id: "GRP_xxx",
+   *   id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
    *   productIds: ["PROD_aaa", "PROD_bbb", "PROD_ccc"],
    * });
    *
    * @example
    * // Open self-service plan change; sharedTrial keeps whatever it was
    * const { group } = await client.subscriptionProductGroups.update({
-   *   id: "GRP_xxx",
+   *   id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
    *   rules: { selfServicePlanChange: true },
    * });
    */
@@ -83,7 +83,7 @@ export class SubscriptionProductGroupsResource {
    * @returns Deleted group entity
    *
    * @example
-   * const { group } = await client.subscriptionProductGroups.delete({ id: "GRP_xxx" });
+   * const { group } = await client.subscriptionProductGroups.delete({ id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a" });
    */
   async delete(
     params: DeleteSubscriptionProductGroupParams,
@@ -102,7 +102,7 @@ export class SubscriptionProductGroupsResource {
    * @returns Published group entity
    *
    * @example
-   * const { group } = await client.subscriptionProductGroups.publish({ id: "GRP_xxx" });
+   * const { group } = await client.subscriptionProductGroups.publish({ id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a" });
    */
   async publish(
     params: PublishSubscriptionProductGroupParams,

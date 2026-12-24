@@ -10,6 +10,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 - **`WebhookCheckoutSessionData.recovery`** (`WebhookCheckoutSessionRecovery`, optional) — abandoned-checkout recovery details on `checkout.completed` / `checkout.expired`. Absent outside a recovery, so existing payloads are unchanged. Fields, each present only when it applies: `isRecoveredOrder` and `recoveredType` (`"clicked"` / `"self"`, `checkout.completed` only), `isRecoverySession`, `originalSessionId` (`cs_` + UUID) and `originalOrderId` (`ORD_...`), `isTransferredToRecovery` and `recoverySessionId` (`checkout.expired` only). No abandonment type, recovery link or customer email is sent.
 
+### Documentation
+
+- `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.
+
 ## [0.30.0] - 2026-12-03
 
 `WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events are added, each with a typed `data` shape. Signature verification is unchanged.
