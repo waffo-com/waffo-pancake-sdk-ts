@@ -707,6 +707,19 @@ const { orderId, status } = await client.orders.cancelSubscription({
 // status: "canceled" (was pending) or "canceling" (was active, PSP notified)
 ```
 
+### Invoices
+
+Every successful payment has one invoice, including each subscription charge; refunds and disputes do not remove it.
+
+```typescript
+const invoice = await client.invoices.createDownloadLink({ paymentId: "PAY_xxx" });
+invoice.invoiceNumber; // "INV-202612-7N2KQ"
+invoice.downloadUrl; // PDF, no sign-in needed, valid for 1 hour (until invoice.expiresAt)
+invoice.invoiceUrl; // invoice page, does not expire
+```
+
+Check that the payment belongs to the customer you are serving before you hand over the invoice. Request a new link each time instead of storing `downloadUrl`: every call renders the PDF with the current billing details.
+
 ### Content Safety
 
 Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `action` is `allow`. Stateless (prompt text is never stored); fails closed to `review` if the safety service is briefly unavailable.
@@ -742,7 +755,7 @@ What the platform does with it:
 
 A key you pass to `checkout.authenticated.create()` or `.createPlanChange()` applies to the `create-session` call only — one key cannot address two endpoints, and re-issuing a session token is harmless.
 
-GraphQL queries take no key: they are reads, and the cache would serve stale data.
+GraphQL queries and `invoices.createDownloadLink()` take no key: they are reads, and the cache would serve stale data.
 
 ## Error Handling
 
@@ -782,6 +795,7 @@ try {
 | `client.coupons`                   | `create()` `update()` `deactivate()`                                                                                     | Coupons                                 |
 | `client.promotionCodes`            | `create()` `generate()` `deactivate()`                                                                                   | Promotion codes                         |
 | `client.orders`                    | `cancelSubscription()`                                                                                                   | Order management                        |
+| `client.invoices`                  | `createDownloadLink()`                                                                                                   | Invoice number, PDF link                |
 | `client.contentSafety`             | `scanPrompt()`                                                                                                           | AIGC prompt content-safety scan         |
 
 ## Documentation
@@ -830,7 +844,7 @@ try {
 
 ### Types
 
-Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `WebhookCheckoutSessionData`, `WebhookDisputeEventData`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, refund and chargeback (conditional by event type); `WebhookCheckoutSessionData` is the payload of `checkout.completed` / `checkout.expired`; store domain and dispute events carry their own `data` types. See [API Reference](docs/api-reference.md#types) for the full list.
+Key types: `WaffoPancakeConfig`, `AuthenticatedCheckoutParams`, `AuthenticatedCheckoutResult`, `AnonymousCheckoutParams`, `CreatePlanChangeSessionParams`, `AuthenticatedPlanChangeParams`, `CustomerPlanChangeParams`, `CheckoutSessionResult`, `CashierLanguage`, `Store`, `OnetimeProductDetail`, `SubscriptionProductDetail`, `WebhookEvent<T>`, `WebhookEventData`, `WebhookCheckoutSessionData`, `WebhookDisputeEventData`, `CreateInvoiceDownloadLinkResult`, `GraphQLResponse<T>`, and 30+ more. `WebhookEventData` includes rich fields organized by section: order info, amounts, product, payment, subscription, refund and chargeback (conditional by event type); `WebhookCheckoutSessionData` is the payload of `checkout.completed` / `checkout.expired`; store domain and dispute events carry their own `data` types. See [API Reference](docs/api-reference.md#types) for the full list.
 
 ## Development
 
@@ -872,6 +886,7 @@ src/
     ├── checkout-authenticated.ts
     ├── content-safety.ts
     ├── graphql.ts
+    ├── invoices.ts
     └── webhooks.ts
 docs/
 ├── api-reference.md       # Complete API reference

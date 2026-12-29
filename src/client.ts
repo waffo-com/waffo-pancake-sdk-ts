@@ -7,6 +7,7 @@ import { ContentSafetyResource } from "./resources/content-safety.js";
 import { CouponsResource } from "./resources/coupons.js";
 import { CustomerSession } from "./resources/customer.js";
 import { GraphQLResource } from "./resources/graphql.js";
+import { InvoicesResource } from "./resources/invoices.js";
 import { OnetimeProductsResource } from "./resources/onetime-products.js";
 import { OrdersResource } from "./resources/orders.js";
 import { PromotionCodesResource } from "./resources/promotion-codes.js";
@@ -82,6 +83,7 @@ export class WaffoPancake {
   readonly coupons: CouponsResource;
   readonly promotionCodes: PromotionCodesResource;
   readonly orders: OrdersResource;
+  readonly invoices: InvoicesResource;
   readonly checkout: CheckoutResource;
   readonly graphql: GraphQLResource;
   readonly webhooks: WebhooksResource;
@@ -101,6 +103,7 @@ export class WaffoPancake {
     this.coupons = new CouponsResource(this.http);
     this.promotionCodes = new PromotionCodesResource(this.http);
     this.orders = new OrdersResource(this.http);
+    this.invoices = new InvoicesResource(this.http);
     this.checkout = new CheckoutResource(this.http);
     this.graphql = new GraphQLResource(this.http);
     this.webhooks = new WebhooksResource(this.http, config.webhookPublicKey);

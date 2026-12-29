@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-29
+
+Merchants can get the invoice of a payment, including a PDF download link, from their server, and payment webhooks carry the invoice number and page link.
+
+### Added
+
+- **`client.invoices.createDownloadLink({ paymentId })`** — gets the invoice of a successful payment (`POST /v1/actions/invoice/create-download-link`). Returns `CreateInvoiceDownloadLinkResult`: `paymentId`, `invoiceNumber`, `downloadUrl` (PDF, no sign-in needed, valid for 1 hour), `expiresAt`, `invoiceUrl` (invoice page, does not expire), `billingDetail` (`InvoiceBillingDetail`: `name`, `businessName`, `taxId`, `country`, `city`, `state`, `postcode`, each `null` when not filled in), `revisedAt` (`null` when the billing details were never changed after payment) and `buyerEmail`. Each call renders the PDF with the current billing details. Refusals throw `WaffoPancakeError`: 403 (payment in the other environment), 404 (`Payment not found`), 409 (`No invoice available for this payment`), 503 (temporarily unavailable, retry). An idempotency key has no effect on this endpoint, so the method takes no `RequestOptions`.
+- Types: `CreateInvoiceDownloadLinkParams`, `CreateInvoiceDownloadLinkResult`, `InvoiceBillingDetail`.
+- **`WebhookEventData.invoiceNumber` / `invoiceUrl`** — optional invoice number and invoice page link on `order.completed` and `subscription.payment_succeeded`. `null` when the number was not available as the event was sent, absent on events sent before the fields were introduced.
+
 ### Documentation
 
 - `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.

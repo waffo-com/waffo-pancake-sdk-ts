@@ -229,6 +229,7 @@ const payments = await client.graphql.query({
       subscriptionOrder { id }
       snapshotAmountDetails { currency subtotal taxAmount total taxCategory phase }
       cardInfo { brand last4 }
+      invoiceNumber invoiceUrl
       status createdAt
     }
   }`,
@@ -278,6 +279,8 @@ const byRefundTicketRef = await client.graphql.query({
 ```
 
 > The `Refund` type exposes **both** keys as flat fields (`orderMerchantExternalId` from the originating order, `refundTicketMerchantExternalId` from the originating refund ticket). `Order` / `Payment` / `RefundTicket` carry only the key relevant to their entity. The field name on the wire matches the webhook payload (`data.orderMerchantExternalId` / `data.refundTicketMerchantExternalId`).
+
+> `invoiceNumber` and `invoiceUrl` (invoice page link) are `null` for a payment without an invoice, that is one that has not succeeded. For the PDF, call `client.invoices.createDownloadLink({ paymentId })`.
 
 ### 6. Merchant Info and Store Associations
 

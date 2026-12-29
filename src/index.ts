@@ -143,6 +143,11 @@ export type {
   AuthenticatedCheckoutResult,
   AuthenticatedPlanChangeParams,
 
+  // Invoice
+  CreateInvoiceDownloadLinkParams,
+  CreateInvoiceDownloadLinkResult,
+  InvoiceBillingDetail,
+
   // Order
   BillingDetail,
   CancelSubscriptionParams,
