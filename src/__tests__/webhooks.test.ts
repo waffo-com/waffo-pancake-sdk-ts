@@ -290,6 +290,24 @@ describe("verifyWebhook", () => {
       },
     );
 
+    it.each<[string, Pick<WebhookEventData, "invoiceNumber" | "invoiceUrl">]>([
+      ["order.completed", { invoiceNumber: "INV-202612-7N2KQ", invoiceUrl: "https://portal.test.com/invoice/PAY_1?token=tok" }],
+      [
+        "subscription.payment_succeeded",
+        { invoiceNumber: "INV-202612-7N2KQ", invoiceUrl: "https://portal.test.com/invoice/PAY_1?token=tok" },
+      ],
+      ["order.completed", { invoiceNumber: null, invoiceUrl: null }],
+      ["order.completed", {}],
+    ])("should expose the invoice fields of %s as sent: %j", (eventType, invoice) => {
+      const payload = JSON.stringify({ id: "PAY_1", eventType, data: { orderId: "ORD_1", paymentId: "PAY_1", ...invoice } });
+      const ts = Date.now().toString();
+      const header = `t=${ts},v1=${signPayload(ts, payload)}`;
+
+      const { data } = verifyWebhook<WebhookEventData>(payload, header, { publicKey: publicKey as string });
+      expect(data.invoiceNumber).toBe(invoice.invoiceNumber);
+      expect(data.invoiceUrl).toBe(invoice.invoiceUrl);
+    });
+
     describe("dispute events", () => {
       const baseDispute: WebhookDispute = {
         disputeId: "DSP_7n2KqLs",

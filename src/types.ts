@@ -1161,6 +1161,54 @@ export interface DeactivatePromotionCodeParams {
 }
 
 // ---------------------------------------------------------------------------
+// Invoice — from waffo-pancake-order-service
+// ---------------------------------------------------------------------------
+
+/** Parameters for getting the invoice of a payment. */
+export interface CreateInvoiceDownloadLinkParams {
+  /** Payment ID (`PAY_xxx`); the payment must have succeeded */
+  paymentId: string;
+}
+
+/** Billing details currently shown on an invoice. An item that is not filled in is `null`. */
+export interface InvoiceBillingDetail {
+  /** Customer name */
+  name: string | null;
+  /** Company name */
+  businessName: string | null;
+  /** Tax ID / VAT number */
+  taxId: string | null;
+  /** Country code (ISO 3166-1 alpha-2) */
+  country: string | null;
+  /** City */
+  city: string | null;
+  /** State / province */
+  state: string | null;
+  /** Postal / ZIP code */
+  postcode: string | null;
+}
+
+/** Invoice of a payment, with a temporary PDF download link. */
+export interface CreateInvoiceDownloadLinkResult {
+  /** Payment ID */
+  paymentId: string;
+  /** Invoice number (e.g. "INV-202612-7N2KQ"); it does not change when the billing details do */
+  invoiceNumber: string;
+  /** Temporary PDF link. Anyone who has it can download the file until `expiresAt` */
+  downloadUrl: string;
+  /** When `downloadUrl` expires (ISO 8601 UTC), 1 hour after the call */
+  expiresAt: string;
+  /** Invoice page link; does not expire. Anyone who has it can view the invoice and edit its billing details */
+  invoiceUrl: string;
+  /** Current billing details, as rendered in the PDF */
+  billingDetail: InvoiceBillingDetail;
+  /** When the billing details were last changed after payment (ISO 8601 UTC); `null` when they never were */
+  revisedAt: string | null;
+  /** Customer email address */
+  buyerEmail: string;
+}
+
+// ---------------------------------------------------------------------------
 // Order — from waffo-pancake-order-service
 // ---------------------------------------------------------------------------
 
@@ -2058,6 +2106,20 @@ export interface WebhookEventData {
   paymentDate?: string;
   /** When Waffo recorded the payment (ISO 8601 UTC with milliseconds, e.g., "2026-04-18T08:29:58.412Z"); present whenever paymentDate is, which is its UTC date part. */
   paymentTimestamp?: string;
+  /**
+   * Invoice number of the payment (e.g. "INV-202612-7N2KQ").
+   *
+   * Only on `order.completed` and `subscription.payment_succeeded`. `null` when the number was not
+   * available as the event was sent; absent on events sent before the field was introduced. Get it
+   * with `client.invoices.createDownloadLink` in both cases.
+   */
+  invoiceNumber?: string | null;
+  /**
+   * Invoice page link of the payment; does not expire. Anyone who has it can view the invoice and
+   * edit its billing details. Present and `null` under the same conditions as
+   * {@link WebhookEventData.invoiceNumber}. For the PDF, use `client.invoices.createDownloadLink`.
+   */
+  invoiceUrl?: string | null;
 
   /** Billing period this event refers to, as reported by the payment channel; see the webhook docs for the full semantics. */
   periodNumber?: number;

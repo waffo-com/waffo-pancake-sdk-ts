@@ -453,16 +453,20 @@ On payment events `amount` is the amount actually charged, equal to `chargedAmou
 
 **Payment fields** (on `order.completed`, `subscription.payment_succeeded`, `refund.succeeded` and `refund.failed`; refunds refer to the original payment):
 
-| Field                  | Type     | Description                                                                           |
-| ---------------------- | -------- | ------------------------------------------------------------------------------------- |
-| `paymentId`            | `string` | Payment ID                                                                            |
-| `paymentStatus`        | `string` | Payment status (e.g., `"succeeded"`, `"failed"`)                                      |
-| `paymentMethod`        | `string` | Payment method type (e.g., `"card"`)                                                  |
-| `paymentMethodBrand`   | `string` | Optional wallet or card brand, e.g. `"wechatpay"`, `"alipay"`, `"alipayhk"`, `"visa"` |
-| `paymentLast4`         | `string` | Last 4 digits of payment instrument                                                   |
-| `paymentFailureReason` | `string` | Payment failure reason (present when failed)                                          |
-| `paymentDate`          | `string` | Payment date (ISO 8601 date, e.g., `"2026-04-18"`)                                    |
-| `paymentTimestamp`     | `string` | When Waffo recorded the payment (ISO 8601 UTC, ms); `paymentDate` is its date part    |
+| Field                  | Type             | Description                                                                           |
+| ---------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `paymentId`            | `string`         | Payment ID                                                                            |
+| `paymentStatus`        | `string`         | Payment status (e.g., `"succeeded"`, `"failed"`)                                      |
+| `paymentMethod`        | `string`         | Payment method type (e.g., `"card"`)                                                  |
+| `paymentMethodBrand`   | `string`         | Optional wallet or card brand, e.g. `"wechatpay"`, `"alipay"`, `"alipayhk"`, `"visa"` |
+| `paymentLast4`         | `string`         | Last 4 digits of payment instrument                                                   |
+| `paymentFailureReason` | `string`         | Payment failure reason (present when failed)                                          |
+| `paymentDate`          | `string`         | Payment date (ISO 8601 date, e.g., `"2026-04-18"`)                                    |
+| `paymentTimestamp`     | `string`         | When Waffo recorded the payment (ISO 8601 UTC, ms); `paymentDate` is its date part    |
+| `invoiceNumber`        | `string \| null` | Invoice number. Only on `order.completed` and `subscription.payment_succeeded`        |
+| `invoiceUrl`           | `string \| null` | Invoice page link, does not expire. Same events as `invoiceNumber`                    |
+
+`invoiceNumber` and `invoiceUrl` are `null` when the number was not available as the event was sent, and absent on events sent before the fields were introduced; use [`client.invoices.createDownloadLink()`](api-reference.md#invoices) in both cases. The PDF link is not part of the event because it expires after 1 hour — get it with the same call. Anyone who has `invoiceUrl` can view the invoice and edit its billing details, so share it only with the customer who made the payment.
 
 **Subscription fields** — present on the subscription domain events, **not** on `subscription.payment_succeeded`:
 
