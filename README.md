@@ -779,10 +779,32 @@ try {
 | `client.onetimeProducts`           | `create()` `update()` `publish()` `updateStatus()`                                                                       | One-time products                       |
 | `client.subscriptionProducts`      | `create()` `update()` `publish()` `updateStatus()`                                                                       | Subscription products                   |
 | `client.subscriptionProductGroups` | `create()` `update()` `delete()` `publish()`                                                                             | Product groups                          |
+| `client.benefits`                  | `create()` `update()` `activate()` `deactivate()` `setProduct()`                                                           | Post-payment links and instructions     |
 | `client.coupons`                   | `create()` `update()` `deactivate()`                                                                                     | Coupons                                 |
 | `client.promotionCodes`            | `create()` `generate()` `deactivate()`                                                                                   | Promotion codes                         |
 | `client.orders`                    | `cancelSubscription()`                                                                                                   | Order management                        |
 | `client.contentSafety`             | `scanPrompt()`                                                                                                           | AIGC prompt content-safety scan         |
+
+### Product benefits
+
+Use `client.benefits` on your server. With the client from [Quick Start](#quick-start), create a reusable guide and bind it to a one-time or subscription product in the same store.
+
+```typescript
+const { benefit } = await client.benefits.create({
+  storeId,
+  name: "Starter guide",
+  type: "link_and_instructions",
+  content: {
+    title: "Getting started",
+    links: [{ label: "Open the guide", url: "https://example.com/guide" }],
+  },
+});
+await client.benefits.setProduct({ storeId, productId, benefitId: benefit.id });
+```
+
+To remove the binding later, pass `benefitId: null` to `setProduct`. Deactivating a benefit stops new deliveries. Existing buyers keep access.
+
+When content is delivered, the `order.completed` and `subscription.activated` webhooks include an optional `data.benefits` array. Each entry contains the buyer-facing title, description and links. The name stays private to the merchant.
 
 ## Documentation
 

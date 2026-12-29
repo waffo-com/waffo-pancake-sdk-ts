@@ -1904,6 +1904,8 @@ export interface WebhookAmountBreakdown {
 }
 
 export interface WebhookEventData {
+  /** Included on order.completed and subscription.activated when content was delivered. */
+  benefits?: BenefitContent[];
   // Order
   orderId: string;
   /**
@@ -2460,3 +2462,28 @@ export interface ScanResult {
   /** Whether/how the semantic channel contributed to this scan. */
   semanticStatus: ScanSemanticStatus;
 }
+
+export interface BenefitContent {
+  title: string;
+  description: string;
+  links: Array<{ label: string; url: string }>;
+}
+
+export interface Benefit {
+  id: string;
+  name: string;
+  type: "link_and_instructions";
+  status: "active" | "inactive";
+  content: BenefitContent;
+}
+
+/** Supply instructions, links, or both. The API fills in omitted fields on the returned content. */
+export type BenefitContentInput = Pick<BenefitContent, "title"> & (
+  | { description: string; links?: BenefitContent["links"] }
+  | { description?: string; links: BenefitContent["links"] }
+);
+
+export interface BenefitReference { storeId: string; benefitId: string }
+export interface CreateBenefitParams { storeId: string; type: Benefit["type"]; name: string; content: BenefitContentInput }
+export interface UpdateBenefitParams extends BenefitReference { name: string; content: BenefitContentInput }
+export interface SetProductBenefitParams { storeId: string; productId: string; benefitId: string | null }

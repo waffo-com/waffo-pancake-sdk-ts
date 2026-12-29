@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+### Added
+
+- Manage post-payment links and instructions with `client.benefits.create`, `update`, `activate`, `deactivate` and `setProduct`. Pass `benefitId: null` to remove a binding.
+- Read delivered content from the optional `WebhookEventData.benefits` field on `order.completed` and `subscription.activated`.
+
 ### Documentation
 
 - `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.
