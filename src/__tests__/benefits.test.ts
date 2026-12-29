@@ -17,6 +17,24 @@ describe("product benefits", () => {
     expect(post).toHaveBeenCalledWith("/v1/actions/benefit/set-product-benefits", { storeId, productId, benefitId: null }, options);
   });
 
+  it("supports instructions alone or links alone and sends both status commands", async () => {
+    const post = vi.fn().mockResolvedValue({ data: { benefit: { id: benefitId } } });
+    const resource = new BenefitsResource({ post } as unknown as HttpClient);
+    const ref = { storeId, benefitId };
+    const create = { storeId, type: "link_and_instructions" as const, name: "Guide", content: { title: "Start", description: "Read me" } };
+    const update = { ...ref, name: "Guide", content: { title: "Start", links: [{ label: "Open", url: "https://example.org" }] } };
+    expect((await resource.create(create)).benefit.id).toBe(benefitId);
+    await resource.update(update);
+    await resource.deactivate(ref);
+    await resource.activate(ref);
+    expect(post.mock.calls).toEqual([
+      ["/v1/actions/benefit/create-benefit", create, undefined],
+      ["/v1/actions/benefit/update-benefit", update, undefined],
+      ["/v1/actions/benefit/deactivate-benefit", ref, undefined],
+      ["/v1/actions/benefit/activate-benefit", ref, undefined],
+    ]);
+  });
+
   it("validates identifiers before sending a change", async () => {
     const post = vi.fn();
     const resource = new BenefitsResource({ post } as unknown as HttpClient);

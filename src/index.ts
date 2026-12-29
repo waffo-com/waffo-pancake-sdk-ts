@@ -96,7 +96,7 @@ export type {
   UpdateOnetimeStatusParams,
 
   // Coupon & Promotion Code
-  Benefit, BenefitContent, BenefitReference, CreateBenefitParams, UpdateBenefitParams, SetProductBenefitParams,
+  Benefit, BenefitContent, BenefitContentInput, BenefitReference, CreateBenefitParams, UpdateBenefitParams, SetProductBenefitParams,
   CouponDetail,
   CouponDiscount,
   CreateCouponParams,

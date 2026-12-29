@@ -2477,7 +2477,13 @@ export interface Benefit {
   content: BenefitContent;
 }
 
+/** Supply instructions, links, or both. The API fills in omitted fields on the returned content. */
+export type BenefitContentInput = Pick<BenefitContent, "title"> & (
+  | { description: string; links?: BenefitContent["links"] }
+  | { description?: string; links: BenefitContent["links"] }
+);
+
 export interface BenefitReference { storeId: string; benefitId: string }
-export interface CreateBenefitParams { storeId: string; type: Benefit["type"]; name: string; content: BenefitContent }
-export interface UpdateBenefitParams extends BenefitReference { name: string; content: BenefitContent }
+export interface CreateBenefitParams { storeId: string; type: Benefit["type"]; name: string; content: BenefitContentInput }
+export interface UpdateBenefitParams extends BenefitReference { name: string; content: BenefitContentInput }
 export interface SetProductBenefitParams { storeId: string; productId: string; benefitId: string | null }
