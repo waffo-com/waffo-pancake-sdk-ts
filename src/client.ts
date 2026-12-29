@@ -2,6 +2,7 @@ import { CustomerHttpClient } from "./customer-http-client.js";
 import { WaffoPancakeError } from "./errors.js";
 import { HttpClient } from "./http-client.js";
 import { AuthResource } from "./resources/auth.js";
+import { BenefitsResource } from "./resources/benefits.js";
 import { CheckoutResource } from "./resources/checkout.js";
 import { ContentSafetyResource } from "./resources/content-safety.js";
 import { CouponsResource } from "./resources/coupons.js";
@@ -79,6 +80,7 @@ export class WaffoPancake {
   readonly onetimeProducts: OnetimeProductsResource;
   readonly subscriptionProducts: SubscriptionProductsResource;
   readonly subscriptionProductGroups: SubscriptionProductGroupsResource;
+  readonly benefits: BenefitsResource;
   readonly coupons: CouponsResource;
   readonly promotionCodes: PromotionCodesResource;
   readonly orders: OrdersResource;
@@ -98,6 +100,7 @@ export class WaffoPancake {
     this.onetimeProducts = new OnetimeProductsResource(this.http);
     this.subscriptionProducts = new SubscriptionProductsResource(this.http);
     this.subscriptionProductGroups = new SubscriptionProductGroupsResource(this.http);
+    this.benefits = new BenefitsResource(this.http);
     this.coupons = new CouponsResource(this.http);
     this.promotionCodes = new PromotionCodesResource(this.http);
     this.orders = new OrdersResource(this.http);

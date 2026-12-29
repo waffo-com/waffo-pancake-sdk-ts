@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+- Add product benefit management and the optional webhook benefits list.
+
 ### Documentation
 
 - `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.

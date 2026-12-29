@@ -882,3 +882,7 @@ docs/
 ## License
 
 MIT
+
+## Product benefits
+
+Use `client.benefits` to create, update, activate or deactivate link benefits and bind one to a product. Pass a null benefit ID to remove a binding. Delivered content appears in the optional `benefits` field of order completion and subscription activation webhooks.
