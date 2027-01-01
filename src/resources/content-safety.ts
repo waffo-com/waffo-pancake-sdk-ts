@@ -13,9 +13,8 @@ export class ContentSafetyResource {
    * generation. Call this before invoking your image/video model and continue
    * only when `action` is `allow`.
    *
-   * Stateless — the check never stores prompt text. If the safety service is
-   * briefly unavailable, the verdict fails closed to `review` so an
-   * unmoderated prompt is never let through.
+   * If the safety service is briefly unavailable, the verdict fails closed to
+   * `review` so an unmoderated prompt is never let through.
    *
    * @param params - Scan parameters (prompt required; locale / semantic optional)
    * @returns Redacted scan verdict

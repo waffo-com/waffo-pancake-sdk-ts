@@ -6,9 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.30.1] - 2027-01-01
+
+Documentation only; no API or type changes.
+
 ### Documentation
 
 - `subscriptionProductGroups` update, delete and publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` / `GRP_xxx` placeholder, a format the API rejects.
+- Update the `scanPrompt` description.
 
 ## [0.30.0] - 2026-12-03
 
@@ -273,7 +278,7 @@ Adds content-safety prompt scanning for AIGC generation.
 
 ### Added
 
-- `client.contentSafety.scanPrompt(params)` — scan a user prompt before AIGC generation; returns a redacted verdict (`action` = allow / review / block, continue only when `allow`). Stateless (prompt text never stored); fails closed to `review` if the safety service is briefly unavailable.
+- `client.contentSafety.scanPrompt(params)` — scan a user prompt before AIGC generation; returns a redacted verdict (`action` = allow / review / block, continue only when `allow`). Fails closed to `review` if the safety service is briefly unavailable.
 - Types: `ScanPromptParams`, `ScanResult`; enums `ScanAction`, `ScanReasonCode`, `ScanPolicyCategory`, `ScanSemanticMode`, `ScanSemanticStatus`.
 
 ## [0.13.0] - 2026-07-17

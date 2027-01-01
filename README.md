@@ -709,7 +709,7 @@ const { orderId, status } = await client.orders.cancelSubscription({
 
 ### Content Safety
 
-Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `action` is `allow`. Stateless (prompt text is never stored); fails closed to `review` if the safety service is briefly unavailable.
+Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `action` is `allow`. Fails closed to `review` if the safety service is briefly unavailable.
 
 ```typescript
 const verdict = await client.contentSafety.scanPrompt({ prompt: "a cat riding a bike" });
