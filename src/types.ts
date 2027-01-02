@@ -2414,7 +2414,7 @@ export enum ScanPolicyCategory {
 }
 
 /**
- * Semantic scan channel mode.
+ * Whether semantic scoring affects the verdict. enforce is the default. off and shadow behave the same: the prompt is scored, but the score does not affect the verdict. Sexual content involving minors is the exception: semantic scoring for it always affects the verdict and cannot be turned off.
  * @see docs/api-reference/endpoints/content-safety/scan-prompt.mdx
  */
 export enum ScanSemanticMode {
@@ -2443,7 +2443,7 @@ export interface ScanPromptParams {
   prompt: string;
   /** Prompt text language (default "en"). */
   locale?: "ja" | "en" | "zh";
-  /** How the external semantic channel participates. */
+  /** Whether semantic scoring affects the verdict. enforce is the default. off and shadow behave the same: the prompt is scored, but the score does not affect the verdict. Sexual content involving minors is the exception: semantic scoring for it always affects the verdict and cannot be turned off. */
   semantic?: ScanSemanticMode;
 }
 
