@@ -2414,7 +2414,7 @@ export enum ScanPolicyCategory {
 }
 
 /**
- * Semantic scan channel mode.
+ * Kept for compatibility. off, shadow and enforce behave the same: semantic scoring counts toward the verdict and cannot be turned off.
  * @see docs/api-reference/endpoints/content-safety/scan-prompt.mdx
  */
 export enum ScanSemanticMode {
@@ -2443,7 +2443,7 @@ export interface ScanPromptParams {
   prompt: string;
   /** Prompt text language (default "en"). */
   locale?: "ja" | "en" | "zh";
-  /** How the external semantic channel participates. */
+  /** Kept for compatibility. off, shadow and enforce behave the same: semantic scoring counts toward the verdict and cannot be turned off. */
   semantic?: ScanSemanticMode;
 }
 
